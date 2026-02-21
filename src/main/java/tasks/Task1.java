@@ -5,6 +5,7 @@ import common.PersonService;
 
 import java.util.*;
 import java.util.Collections;
+import java.util.stream.Collectors;
 
 /*
 Задача 1
@@ -24,14 +25,14 @@ public class Task1 {
   public List<Person> findOrderedPersons(List<Integer> personIds) {
 
     Set<Person> persons = personService.findPersons(personIds);
-    Map<Integer, Person> map = new HashMap<Integer, Person>();
-    for(Person person : persons){
-      map.put(person.id(), person);
-    }
-    List<Person> result = new LinkedList<>();
-    for(Integer id : personIds){
-      result.add(map.get(id));
-    }
-    return result;
+    Map<Integer, Person> map = persons.stream()
+            .collect(Collectors.toMap(
+                    Person::id,
+                    person -> person
+            ));
+
+    return personIds.stream()
+            .map(map::get)
+            .toList();
   }
 }
