@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /*
 Имеются
@@ -19,18 +20,10 @@ public class Task6 {
   public static Set<String> getPersonDescriptions(Collection<Person> persons,
                                                   Map<Integer, Set<Integer>> personAreaIds,
                                                   Collection<Area> areas) {
-    Set<String> result = new HashSet<String>();
-    for(Person person : persons){
-      int unprocc_areas = personAreaIds.get(person.id()).size();
-      var area = areas.iterator();
-      while (unprocc_areas != 0){
-        Area curr_area = area.next();
-        if(personAreaIds.get(person.id()).contains(curr_area.getId())){
-          unprocc_areas--;
-          result.add(person.firstName() + " - " + curr_area.getName());
-        }
-      }
-    }
-    return result;
+      return persons.stream()
+              .flatMap(person -> areas.stream()
+                      .filter(area -> personAreaIds.get(person.id()).contains(area.getId()))
+                      .map(area -> person.firstName() + " - " + area.getName()))
+              .collect(Collectors.toSet());
   }
 }
