@@ -22,11 +22,13 @@ public class Task3 {
 
     @Override
     public int compare(Person o1, Person o2) {
-      if(o1.secondName().compareTo(o2.secondName()) != 0){
-        return o1.secondName().compareTo(o2.secondName());
+      int equalsSecondName = o1.secondName().compareTo(o2.secondName());
+      if(equalsSecondName != 0){
+        return equalsSecondName;
       }
-      if(o1.firstName().compareTo(o2.firstName()) != 0){
-        return o1.firstName().compareTo(o2.firstName());
+      int equalsFirstName = o1.firstName().compareTo(o2.firstName());
+      if(equalsFirstName != 0){
+        return equalsFirstName;
       }
       return o1.createdAt().compareTo(o2.createdAt());
     }
