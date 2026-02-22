@@ -25,12 +25,16 @@ public class Task1 {
   public List<Person> findOrderedPersons(List<Integer> personIds) {
 
     Set<Person> persons = personService.findPersons(personIds);
+
+    // Создание словаря - O(n)
     Map<Integer, Person> map = persons.stream()
             .collect(Collectors.toMap(
                     Person::id,
                     person -> person
             ));
 
+    // Создание List O(n)
+    // Итоговая сложность - O(n)
     return personIds.stream()
             .map(map::get)
             .toList();
