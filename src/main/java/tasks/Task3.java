@@ -15,7 +15,9 @@ public class Task3 {
   public static List<Person> sort(Collection<Person> persons) {
 
     return persons.stream()
-            .sorted(new PersonComparator())
+            .sorted(Comparator.comparing(Person::secondName)
+                            .thenComparing(Person::firstName)
+                            .thenComparing(Person::createdAt))
             .toList();
   }
   public static class PersonComparator implements Comparator<Person>{
