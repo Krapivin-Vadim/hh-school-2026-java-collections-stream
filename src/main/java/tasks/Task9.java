@@ -20,11 +20,7 @@ public class Task9 {
   // Костыль, эластик всегда выдает в топе "фальшивую персону".
   // Конвертируем начиная со второй
   public List<String> getNames(List<Person> persons) {
-    // (Vadim) Замена логического выражения на метод класса, для повышения читаемости
-    if (persons.isEmpty()) {
-      return Collections.emptyList();
-    }
-    // Заменил удаление объекта на skip
+    // (Vadim) Заменил удаление объекта на skip
     return persons.stream().skip(1).map(Person::firstName).collect(Collectors.toList());
   }
 
@@ -47,18 +43,26 @@ public class Task9 {
   // словарь id персоны -> ее имя
   public Map<Integer, String> getPersonNames(Collection<Person> persons) {
     // (Vadim) Заменил цикл с условием на stream (строчек стало меньше, читаемость не упала)
-    return persons.stream()
-            .collect(Collectors.toMap(Person::id, Person::firstName));
+    return persons.stream().collect(
+            Collectors.toMap(
+                    Person::id,
+                    this::convertPersonToString,
+                    (first, second) -> first
+            ));
   }
 
   // есть ли совпадающие в двух коллекциях персоны?
   public boolean hasSamePersons(Collection<Person> persons1, Collection<Person> persons2) {
     // (Vadim) Исходный алгоритм работал за O(n^2).
-    // Использование HashSet и сравнение элементов на основе размеров множеств должно занимать O(n).
-    HashSet<Person> set_1 = new HashSet<>(persons1);
-    HashSet<Person> set_2 = new HashSet<>(persons2);
-    HashSet<Person> all_set = new HashSet<>(persons1); all_set.addAll(persons2);
-    return set_1.size() + set_2.size() != all_set.size();
+    // Использование HashSet позволяет сократить время выполнения за O(n),
+    // т.к. мы по хэшу за константное время можем узнать о наличии элемента в множестве.
+    HashSet<Person> set = new HashSet<>(persons1);
+    for(Person person : persons2){
+      if(set.contains(person)){
+        return true;
+      }
+    }
+    return false;
   }
 
   // Посчитать число четных чисел
@@ -74,7 +78,18 @@ public class Task9 {
   // Пояснение в чем соль - мы перетасовали числа, обернули в HashSet, а toString() у него вернул их в сортированном порядке
   //(Vadim) Рискну предположить, что при приведении перетасованных чисел к HashSet, они возвращаются к исходному порядку
   // т.к. HashSet содержит в себе HashMap, а для Integer метод hash возвращает число, на которое ссылается Integer.
-  // А это значит, что числа займут позиции в массиве HashMap по индексам, равным их значениям.
+  // А это значит, что числа займут позиции в массиве HashMap по индексам, равным их значениям, т.е. отсортируются по возрастанию.
+  // И исходный List у нас тоже был сгенерирован из чисел от 1 до 10000, отсортированных по возрастанию.
+  // Небольшая визуализация алгоритма
+  // integers = snapshot = {3, 4, 5}
+  // Перетасовали integers и получили integers = {4, 3, 5}
+  // set = HashSet(integers) =>
+  //    1) set = [] [] [] [] []
+  //    2) hashCode(4) = 4 => set = [] [] [] [] [4] []
+  //    3) hashCode(3) = 3 => set = [] [] [] [3] [4] []
+  //    4) hashCode(5) = 5 => set = [] [] [] [3] [4] [5]
+  //set.toString = "[3, 4, 5]"
+  //snapshot.toString = "[3, 4, 5]"
   void listVsSet() {
     List<Integer> integers = IntStream.rangeClosed(1, 10000).boxed().collect(Collectors.toList());
     List<Integer> snapshot = new ArrayList<>(integers);
