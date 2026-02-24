@@ -22,15 +22,8 @@ public class Task2 {
                                                      int limit) {
 
     return Stream.concat(persons1.stream(), persons2.stream())
-            .sorted(new PersonComparator())
+            .sorted(Comparator.comparing(Person::createdAt))
             .limit(limit)
             .toList();
-  }
-
-  public static class PersonComparator implements Comparator<Person>{
-    @Override
-    public int compare(Person o1, Person o2) {
-      return o1.createdAt().compareTo(o2.createdAt());
-    }
   }
 }
